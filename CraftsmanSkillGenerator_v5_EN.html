@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Craftsman Skill Studio v5 — R15 Skill JSON Generator (EN)</title>
+<style>
+  :root {
+    --bg: #0b0d14;
+    --panel: #131722;
+    --panel-2: #1a2030;
+    --border: #2a334a;
+    --text: #e8ecf5;
+    --muted: #8f9bb3;
+    --accent: #6c5ce7;
+    --accent-2: #00cec9;
+    --good: #00b894;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: radial-gradient(circle at top right, #181e34 0%, var(--bg) 55%);
+    color: var(--text); min-height: 100vh; padding: 24px;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 12px; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border);
+  }
+  h1 { margin: 0; font-size: 1.45rem; letter-spacing: -0.02em; }
+  .badge {
+    display: inline-block; font-size: 0.75rem; font-weight: 700; padding: 4px 10px;
+    border-radius: 999px; background: rgba(0, 206, 201, 0.14); color: var(--accent-2);
+    border: 1px solid rgba(0, 206, 201, 0.35); margin-left: 8px; vertical-align: middle;
+  }
+  .sub { color: var(--muted); font-size: 0.88rem; margin-top: 4px; }
+  .grid { display: grid; grid-template-columns: 420px 1fr; gap: 20px; }
+  @media (max-width: 920px) { .grid { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    padding: 18px; box-shadow: 0 12px 32px rgba(0,0,0,0.35);
+  }
+  .card h2 {
+    margin: 0 0 14px; font-size: 0.95rem; text-transform: uppercase;
+    letter-spacing: 0.06em; color: var(--accent-2);
+  }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .field { margin-bottom: 12px; }
+  label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+  select, input[type="text"], input[type="number"] {
+    width: 100%; background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px 10px; font-size: 0.86rem; outline: none;
+  }
+  select:focus, input:focus { border-color: var(--accent-2); }
+  .color-row { display: flex; gap: 10px; align-items: center; }
+  input[type="color"] {
+    width: 46px; height: 34px; border: 1px solid var(--border); border-radius: 8px;
+    background: var(--panel-2); cursor: pointer; padding: 2px;
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .chip {
+    font-size: 0.73rem; padding: 4px 9px; border-radius: 999px; cursor: pointer;
+    background: var(--panel-2); border: 1px solid var(--border); color: var(--text);
+  }
+  .chip:hover { border-color: var(--accent-2); }
+  .check { display: flex; align-items: center; gap: 8px; font-size: 0.84rem; margin: 10px 0; cursor: pointer; }
+  .check input { width: 16px; height: 16px; accent-color: var(--accent-2); }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  button {
+    border: none; border-radius: 9px; padding: 10px 14px; font-weight: 700; font-size: 0.86rem;
+    cursor: pointer; transition: transform 0.08s ease, opacity 0.15s;
+  }
+  button:active { transform: scale(0.98); }
+  .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #081018; flex: 1; }
+  .btn-sec { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+  .btn-good { background: var(--good); color: #051610; }
+  .stats {
+    display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;
+  }
+  .stat {
+    background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px;
+    padding: 6px 10px; font-size: 0.78rem; color: var(--muted);
+  }
+  .stat strong { color: var(--text); }
+  textarea {
+    width: 100%; height: 520px; resize: vertical; background: #090c12; color: #b7f5e8;
+    border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.78rem;
+    line-height: 1.45;
+  }
+  .toast {
+    position: fixed; bottom: 22px; right: 22px; background: var(--good); color: #051610;
+    padding: 10px 16px; border-radius: 10px; font-weight: 700; font-size: 0.85rem;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Craftsman Skill Studio v5 <span class="badge">R15 • 50-Player Ready • &lt;0.2 KB/cast</span></h1>
+      <div class="sub">Zero-dependency English R15 Skill JSON Generator — Archetype Anti-Sameness, Lift-First Anti-Clip, GroundDrag &amp; Custom Mesh/Texture</div>
+    </div>
+    <button class="btn-primary" style="flex:0 0 auto" onclick="randomizeAll()">🎲 Randomize Skill</button>
+  </header>
+
+  <div class="grid">
+    <!-- Controls -->
+    <div class="card">
+      <h2>1. Skill Identity &amp; Archetype</h2>
+      <div class="field">
+        <label>Skill Name</label>
+        <input id="skillName" type="text" value="Solar_GroundDrag_R15" />
+      </div>
+      <div class="row">
+        <div>
+          <label>VFX Archetype (Anti-Sameness)</label>
+          <select id="archetype" onchange="generate()">
+            <option value="Brawler">Brawler / GroundDrag</option>
+            <option value="Slash">Slash (Anime Blade)</option>
+            <option value="Caster">Caster (Magic / Pillar)</option>
+            <option value="Void">Void / Time Rift</option>
+            <option value="Beam">Beam Cannon</option>
+          </select>
+        </div>
+        <div>
+          <label>Limb Focus</label>
+          <select id="limb" onchange="generate()">
+            <option value="HANDR">Right Hand (HANDR)</option>
+            <option value="HANDL">Left Hand (HANDL)</option>
+            <option value="DUALARM">Dual Arms (DUALARM)</option>
+            <option value="LEGR">Right Kick (LEGR)</option>
+            <option value="LEGL">Left Kick (LEGL)</option>
+            <option value="TORSO">Torso Burst (TORSO)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label>Locomotion</label>
+          <select id="locomotion" onchange="generate()">
+            <option value="FreeWalk">FreeWalk (Moveable)</option>
+            <option value="Lock">Lock (Rooted Impact)</option>
+          </select>
+        </div>
+        <div>
+          <label>Anchor Direction</label>
+          <select id="anchorDir" onchange="generate()">
+            <option value="Front">Front (Directional)</option>
+            <option value="Around360">Around360 (AOE)</option>
+            <option value="GroundBelow">GroundBelow (Slam)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label>Primary Color (c1)</label>
+          <div class="color-row"><input id="c1" type="color" value="#ff5e1a" oninput="generate()" /><span id="c1Hex" style="font-size:0.8rem;color:var(--muted)">#ff5e1a</span></div>
+        </div>
+        <div>
+          <label>Secondary Color (c2)</label>
+          <div class="color-row"><input id="c2" type="color" value="#fff0a0" oninput="generate()" /><span id="c2Hex" style="font-size:0.8rem;color:var(--muted)">#fff0a0</span></div>
+        </div>
+      </div>
+      <div class="chips">
+        <span class="chip" onclick="setPalette('#ff5e1a','#fff0a0')">Solar Flare</span>
+        <span class="chip" onclick="setPalette('#00d2ff','#a8ff78')">Cyber Cyan</span>
+        <span class="chip" onclick="setPalette('#b829ff','#ff2a85')">Void Violet</span>
+        <span class="chip" onclick="setPalette('#ff1e42','#14101c')">Crimson Ink</span>
+        <span class="chip" onclick="setPalette('#2ecc71','#f1c40f')">Emerald Gale</span>
+      </div>
+
+      <h2 style="margin-top:18px">2. Combat &amp; Custom Identity</h2>
+      <div class="row">
+        <div><label>Damage</label><input id="dmg" type="number" value="145" min="10" max="500" oninput="generate()" /></div>
+        <div><label>Radius (studs)</label><input id="radius" type="number" value="32" min="8" max="80" oninput="generate()" /></div>
+      </div>
+      <div class="row">
+        <div><label>Knockback (- = pull)</label><input id="kb" type="number" value="110" min="-200" max="250" oninput="generate()" /></div>
+        <div><label>BPM (Speed)</label><input id="bpm" type="number" value="140" min="80" max="210" oninput="generate()" /></div>
+      </div>
+      <div class="field">
+        <label>MangaText (leave blank to disable — avoids repetitive text!)</label>
+        <input id="mangaText" type="text" value="" placeholder="Optional, e.g. CRUSH! or SLASH!" oninput="generate()" />
+      </div>
+      <div class="row">
+        <div><label>Custom MeshId (Optional)</label><input id="meshId" type="text" placeholder="rbxassetid://..." oninput="generate()" /></div>
+        <div><label>Custom TextureId (Optional)</label><input id="texId" type="text" placeholder="rbxassetid://..." oninput="generate()" /></div>
+      </div>
+
+      <label class="check"><input id="liftFirst" type="checkbox" checked onchange="generate()" /> Lift-First Anti-Clip (lifts LowerTorso.Y on aerial/slam poses)</label>
+      <label class="check"><input id="includeShake" type="checkbox" checked onchange="generate()" /> Include subtle local Camera Shake</label>
+
+      <div class="btn-row">
+        <button class="btn-primary" onclick="generate()">⚡ Generate JSON</button>
+        <button class="btn-good" onclick="copyJSON()">📋 Copy JSON</button>
+        <button class="btn-sec" onclick="downloadJSON()">💾 Download</button>
+      </div>
+    </div>
+
+    <!-- Output -->
+    <div class="card">
+      <h2>3. Craftsman v5 R15 JSON Payload (Paste into Plugin)</h2>
+      <div class="stats" id="statsBar"></div>
+      <textarea id="jsonOut" spellcheck="false"></textarea>
+      <div class="sub" style="margin-top:10px">
+        Paste into <strong>Craftsman Skill Studio v5 (R15)</strong> → Import JSON → Click <strong>Export R15</strong>.
+        Your game's <code>SkillConfig</code> &amp; <code>CraftsmanVFXRenderer v5.1</code> will auto-load it immediately!
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast">Copied JSON to clipboard!</div>
+
+<script>
+const JOINTS = ["RT","UT","NK","LUA","LLA","LH","RUA","RLA","RH","LUL","LLL","LF","RUL","RLL","RF"];
+
+function hexToRgb(hex) {
+  const n = parseInt(hex.replace('#',''), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+function r3(v) { return Math.round(v * 1000) / 1000; }
+function rand(a, b) { return a + Math.random() * (b - a); }
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+function setPalette(c1, c2) {
+  document.getElementById('c1').value = c1;
+  document.getElementById('c2').value = c2;
+  generate();
+}
+
+function emptyPose() {
+  const p = {};
+  JOINTS.forEach(j => p[j] = [0,0,0,0,0,0]);
+  return p;
+}
+
+function buildFrames(limb, bpm, liftFirst, archetype) {
+  const beat = r3(60 / Math.max(80, Math.min(210, bpm)));
+  const trigMap = { HANDL: "L", HANDR: "R", DUALARM: "ALL", LEGL: "LL", LEGR: "RL", TORSO: "T" };
+  const trig = trigMap[limb] || "ALL";
+  const liftY = liftFirst ? (archetype === "Brawler" || limb.startsWith("LEG") ? 2.4 : 1.4) : 0;
+
+  // Frame 1: Anticipation (Windup + Lift-First)
+  const p1 = emptyPose();
+  p1.RT = [0, r3(liftY * 0.4), 0.3, -12, -28, 0];
+  p1.UT = [0, 0, 0, -10, -24, 0];
+  p1.RUA = [0, 0, 0, -45, 0, 35];
+  p1.LUA = [0, 0, 0, -35, 0, -30];
+
+  // Frame 2: Peak Lift / Charge
+  const p2 = emptyPose();
+  p2.RT = [0, r3(liftY), 0.1, -22, -40, 0];
+  p2.UT = [0, 0, 0, -18, -32, 0];
+  if (limb === "HANDR" || limb === "DUALARM") { p2.RUA = [0,0,0, 145, 0, 22]; p2.RLA = [0,0,0, 35, 0, 0]; }
+  if (limb === "HANDL" || limb === "DUALARM") { p2.LUA = [0,0,0, 145, 0, -22]; p2.LLA = [0,0,0, 35, 0, 0]; }
+  if (limb === "LEGR") { p2.RUL = [0,0,0, 95, 0, 15]; p2.RLL = [0,0,0, -75, 0, 0]; }
+  if (limb === "LEGL") { p2.LUL = [0,0,0, 95, 0, -15]; p2.LLL = [0,0,0, -75, 0, 0]; }
+  if (limb === "TORSO") { p2.UT = [0,0,0, -28, -55, 0]; p2.RUA = [0,0,0, 80, 0, 75]; p2.LUA = [0,0,0, 80, 0, -75]; }
+
+  // Frame 3: Strike / Impact (Overshoot + Twist!)
+  const p3 = emptyPose();
+  p3.RT = [0, liftFirst ? 0.25 : 0, -0.8, 24, 42, 0];
+  p3.UT = [0, 0, 0, 22, 38, 0];
+  if (limb === "HANDR" || limb === "DUALARM") { p3.RUA = [0,0,0, 85, -18, -12]; p3.RLA = [0,0,0, 10, 0, 0]; }
+  if (limb === "HANDL" || limb === "DUALARM") { p3.LUA = [0,0,0, 85, 18, 12]; p3.LLA = [0,0,0, 10, 0, 0]; }
+  if (limb === "LEGR") { p3.RUL = [0,0,0, 105, 0, 12]; p3.RLL = [0,0,0, 0, 0, 0]; }
+  if (limb === "LEGL") { p3.LUL = [0,0,0, 105, 0, -12]; p3.LLL = [0,0,0, 0, 0, 0]; }
+  if (limb === "TORSO") { p3.UT = [0,0,0, 20, 60, 0]; p3.RUA = [0,0,0, 40, 0, 90]; p3.LUA = [0,0,0, 40, 0, -90]; }
+
+  // Frame 4: Follow-Through
+  const p4 = emptyPose();
+  p4.RT = [0, 0, -0.4, 10, 20, 0];
+  p4.UT = [0, 0, 0, 8, 18, 0];
+
+  // Frame 5: Auto-Loop Closure (Recover to 0)
+  const p5 = emptyPose();
+
+  return [
+    { n: "Anticipation", d: r3(beat * 0.55), m: "Smooth", v: false, p: p1 },
+    { n: "LiftPeak",     d: r3(beat * 0.50), m: "Snap",   v: false, p: p2 },
+    { n: "Impact",       d: r3(beat * 0.65), m: "Snap",   v: trig,  p: p3 },
+    { n: "Follow",       d: r3(beat * 0.55), m: "Smooth", v: "ALL", p: p4 },
+    { n: "Recover",      d: 0.35,            m: "Smooth", v: false, p: p5 }
+  ];
+}
+
+function buildArchetypeLayers(archetype, c1, c2, mangaText, meshId, texId, includeShake) {
+  const extra = {};
+  if (meshId) extra.meshId = meshId;
+  if (texId) extra.texId = texId;
+  const layers = [];
+
+  if (archetype === "Brawler") {
+    layers.push({ t: "ImpactFrame", d: 0, c1, c2 });
+    layers.push({ t: "GroundDrag", d: 40, dur: 1.15, sz: [5.0, 90], c1, c2 });
+    layers.push({ t: "Crater3D", d: 0, dur: 0.95, sz: [1.0, 10.5], c1, c2 });
+    layers.push({ t: "Debris", d: 30, dur: 0.85, em: 10, c1: [82, 66, 58], c2: c1 });
+  } else if (archetype === "Slash") {
+    layers.push({ t: "ImpactFrame", d: 0, c1, c2 });
+    layers.push({ t: "InkSlash", d: 0, dur: 0.72, sz: [2.2, 12.5], spin: -25, c1, c2 });
+    layers.push({ t: "LaserGrid", d: 120, dur: 0.8, sz: [1, 18], c1, c2 });
+    layers.push({ t: "Afterimage", d: 0, dur: 0.65, c1, c2 });
+    layers.push({ t: "Ring", d: 20, dur: 0.55, sz: [1.5, 11], c1, c2, ...extra });
+  } else if (archetype === "Caster") {
+    layers.push({ t: "MagicSeal", d: 0, dur: 1.1, sz: [1.5, 10.5], c1, c2 });
+    layers.push({ t: "SpiritPillar", d: 180, dur: 1.0, sz: [5.5, 42], c1, c2 });
+    layers.push({ t: "Lightning", d: 220, dur: 0.65, em: 5, sz: [1, 14], c1, c2 });
+    layers.push({ t: "RuneOrbit", d: 0, dur: 1.0, sz: [1.5, 6.5], c1, c2, ...extra });
+  } else if (archetype === "Void") {
+    layers.push({ t: "VoidTear", d: 0, dur: 0.95, sz: [1.5, 15], c1, c2 });
+    layers.push({ t: "BlackholeLens", d: 140, dur: 1.15, sz: [4.2, 18], c1, c2 });
+    layers.push({ t: "HollowRing", d: 0, dur: 0.95, sz: [2.0, 15.5], c1, c2 });
+    layers.push({ t: "SlashArc", d: 160, dur: 0.7, sz: [4.5, 18], c1, c2, ...extra });
+  } else if (archetype === "Beam") {
+    layers.push({ t: "ImpactFrame", d: 0, c1, c2 });
+    layers.push({ t: "Beam", d: 100, dur: 1.25, sz: [5.2, 72], c1, c2 });
+    layers.push({ t: "HollowRing", d: 0, dur: 0.9, sz: [1.8, 14], c1, c2 });
+    layers.push({ t: "Light", d: 100, dur: 0.8, br: 8, rng: 28, c1 });
+  }
+
+  if (mangaText && mangaText.trim().length > 0) {
+    layers.push({ t: "MangaText", d: 40, dur: 0.85, txt: mangaText.trim(), sz: [9.0], c1, c2 });
+  }
+  if (includeShake) {
+    layers.push({ t: "Shake", d: 40, dur: 0.32, br: 0.4 });
+  }
+  return layers;
+}
+
+function generate() {
+  const name = (document.getElementById('skillName').value.trim() || "Craftsman_R15_Skill").replace(/[^\w]/g, "_");
+  const archetype = document.getElementById('archetype').value;
+  const limb = document.getElementById('limb').value;
+  const locomotion = document.getElementById('locomotion').value;
+  const anchorDir = document.getElementById('anchorDir').value;
+  const c1Hex = document.getElementById('c1').value;
+  const c2Hex = document.getElementById('c2').value;
+  document.getElementById('c1Hex').textContent = c1Hex;
+  document.getElementById('c2Hex').textContent = c2Hex;
+
+  const c1 = hexToRgb(c1Hex);
+  const c2 = hexToRgb(c2Hex);
+  const dmg = Number(document.getElementById('dmg').value) || 120;
+  const radius = Number(document.getElementById('radius').value) || 30;
+  const kb = Number(document.getElementById('kb').value) || 100;
+  const bpm = Number(document.getElementById('bpm').value) || 140;
+  const mangaText = document.getElementById('mangaText').value;
+  const meshId = document.getElementById('meshId').value.trim();
+  const texId = document.getElementById('texId').value.trim();
+  const liftFirst = document.getElementById('liftFirst').checked;
+  const includeShake = document.getElementById('includeShake').checked;
+
+  const limbMap = { HANDL: "Left", HANDR: "Right", DUALARM: "Right", LEGL: "LeftFoot", LEGR: "RightFoot", TORSO: "Torso" };
+  const layers = buildArchetypeLayers(archetype, c1, c2, mangaText, meshId, texId, includeShake);
+  const vfx = {
+    Slot_Primary: { limb: limbMap[limb] || "Right", scale: 1.25, offset: [0, 0, 0], layers }
+  };
+  if (limb === "DUALARM") {
+    vfx.Slot_Secondary = { limb: "Left", scale: 1.1, offset: [0, 0, 0], layers: layers.slice(0, 2) };
+  }
+
+  const bundle = {
+    v: 4,
+    rig: "R15",
+    name,
+    lifecycle: "Instant",
+    locomotion,
+    boneMask: (locomotion === "FreeWalk") ? "UpperBody" : "FullBody",
+    anchorDir,
+    combat: { dmg, radius, knockback: kb },
+    sfx: {
+      pre:    { id: "rbxassetid://1848354536",    d: 0,    vol: 0.55, pitch: 1.15 },
+      impact: { id: "rbxassetid://138533090376585", d: 420,  vol: 0.85, pitch: 1.0 },
+      end:    { id: "rbxassetid://7118966167",    d: 1450, vol: 0.50, pitch: 1.05 }
+    },
+    animation: { frames: buildFrames(limb, bpm, liftFirst, archetype) },
+    vfx
+  };
+
+  const json = JSON.stringify(bundle, null, 2);
+  document.getElementById('jsonOut').value = json;
+
+  const kbSize = (new Blob([json]).size / 1024).toFixed(2);
+  document.getElementById('statsBar').innerHTML = `
+    <div class="stat">Archetype: <strong>${archetype}</strong></div>
+    <div class="stat">Layers: <strong>${layers.length}</strong></div>
+    <div class="stat">JSON Size: <strong>${kbSize} KB</strong></div>
+    <div class="stat">Runtime Net: <strong>&lt; 0.2 KB/cast</strong></div>
+  `;
+}
+
+function randomizeAll() {
+  const archetypes = ["Brawler", "Slash", "Caster", "Void", "Beam"];
+  const limbs = ["HANDR", "HANDL", "DUALARM", "LEGR", "LEGL", "TORSO"];
+  const palettes = [
+    ["#ff5e1a", "#fff0a0"], ["#00d2ff", "#a8ff78"], ["#b829ff", "#ff2a85"],
+    ["#ff1e42", "#ffffff"], ["#2ecc71", "#f1c40f"], ["#ffd32a", "#ff3f34"]
+  ];
+  const prefixes = ["Solar", "Astral", "Crimson", "Phantom", "Titan", "Tempest", "Eclipse", "Hyper"];
+  const arch = pick(archetypes);
+  const limb = pick(limbs);
+  const pal = pick(palettes);
+  const bpm = Math.floor(rand(105, 185));
+
+  document.getElementById('archetype').value = arch;
+  document.getElementById('limb').value = limb;
+  document.getElementById('locomotion').value = (limb === "TORSO" || limb.startsWith("LEG") || arch === "Brawler") ? "Lock" : "FreeWalk";
+  document.getElementById('anchorDir').value = (limb === "TORSO") ? "Around360" : (limb.startsWith("LEG") ? "GroundBelow" : "Front");
+  document.getElementById('c1').value = pal[0];
+  document.getElementById('c2').value = pal[1];
+  document.getElementById('dmg').value = Math.floor(rand(70, 240));
+  document.getElementById('radius').value = Math.floor(rand(20, 52));
+  document.getElementById('kb').value = Math.random() < 0.2 ? -Math.floor(rand(70, 150)) : Math.floor(rand(70, 160));
+  document.getElementById('bpm').value = bpm;
+  document.getElementById('skillName').value = `${pick(prefixes)}_${arch}_${limb}_${bpm}BPM`;
+  generate();
+}
+
+function copyJSON() {
+  const el = document.getElementById('jsonOut');
+  navigator.clipboard.writeText(el.value);
+  const t = document.getElementById('toast');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+function downloadJSON() {
+  const name = (document.getElementById('skillName').value.trim() || "Craftsman_R15_Skill") + ".json";
+  const blob = new Blob([document.getElementById('jsonOut').value], { type: "application/json" });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+}
+
+generate();
+</script>
+</body>
+</html>

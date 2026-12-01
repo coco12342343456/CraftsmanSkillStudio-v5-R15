@@ -1,0 +1,31 @@
+-- ⚠️ CRITICAL LIVE GAME WARNING (READ FIRST!):
+-- `KeyframeSequenceProvider:RegisterKeyframeSequence()` works ONLY inside Roblox Studio Playtest!
+-- Before publishing a LIVE Roblox game, right-click each `SkillAnimation_R15` -> "Save to Roblox"
+-- and replace the Studio temporary ID with your published `rbxassetid://<AnimationId>`.
+--
+-- =========================================================================
+-- CRAFTSMAN SKILL STUDIO v5 (R15 | 50-PLAYER READY) — AI INTEGRATION SPEC
+-- =========================================================================
+-- 1. AUTO-DISCOVERY (DO NOT HARDCODE SKILL NAMES):
+--    Scan `workspace.ExportedSkills_R15:GetChildren()` dynamically (`IsA("Folder")` only).
+--
+-- 2. 100% CLIENT-SIDE 3D VFX + SFX (< 0.2 KB/CAST):
+--    - DO NOT spawn generic Neon Balls, Sparkles, or server-side Sound Parts!
+--    - `ReplicatedStorage.CraftsmanVFXRenderer` (v5.1) handles ALL 3D VFX (`CraftsmanVFX_JSON`),
+--      Part Pooling, 50-Player Budget Cap (320 PC / 110 Mobile), Distance LOD (65/150 studs),
+--      1 Central Heartbeat, `GroundDrag`, Custom `meshId`/`texId`, AND Client `SFX_JSON`!
+--    - Server only broadcasts: `PlaySkillVFX:FireAllClients(casterCharacter, skillFolder.Name)`
+--    - Client calls: `CraftsmanVFXRenderer.PlaySkill(casterCharacter, skillId, casterCharacter == LocalPlayer.Character)`
+--
+-- 3. ANIMATION & IMPACT TIMING:
+--    - Preserve `SkillAnimation_R15.Priority` (`Action2` for UpperBody, `Action` for FullBody).
+--    - Read `KeyframeMarker` `"TriggerVFX"` ("L","R","T","LL","RL","ALL") for exact impact timing.
+--
+-- 4. ANTI-SAMENESS ARCHETYPES & CUSTOM ASSETS IN JSON:
+--    - Avoid forcing the same 6 layers + "斬!!" on every skill. Split by Archetype:
+--      * Slash: InkSlash + LaserGrid + Afterimage
+--      * Caster: MagicSeal + RuneOrbit + SpiritPillar
+--      * Brawler/Ground: ImpactFrame + Crater3D + GroundDrag
+--      * Void/Time: VoidTear + BlackholeLens + ClockGear
+--    - Optional per-layer fields: `meshId` (Custom SpecialMesh), `texId` (Custom Texture), `txt=""` (hide MangaText).
+-- =========================================================================
