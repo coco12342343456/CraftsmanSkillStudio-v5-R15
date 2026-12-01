@@ -1,6 +1,6 @@
 # Craftsman Skill Studio v5 (R15 — 50-Player Production Edition)
 
-A lightweight, **< 0.2 KB/cast** R15 Skill & 3D Anime VFX ecosystem for Roblox Studio — built for **50-player servers**, **mobile stability**, and **zero-slop Roblox AI integration**.
+A lightweight, **< 0.2 KB/cast** R15 Skill & 3D Anime VFX ecosystem for Roblox Studio — built for **50-player servers**, **mobile stability**, and **clean, reliable Roblox AI integration**.
 
 ---
 

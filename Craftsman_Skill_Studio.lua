@@ -1,5 +1,5 @@
--- Craftsman Skill Studio v3.0 — R6 Edition (1-Click Zero-Slop Production Line)
--- Upgraded from v2.0 per Engineering Work Order:
+-- Craftsman Skill Studio v3.0 — R6 Edition (1-Click Auto-Validated Production Line)
+-- Upgraded from v2.0 Production Features:
 --   1. Dedicated R6 (7 Parts / 6 Motor6D Joints) Pipeline -> Workspace.ExportedSkills_R6
 --   2. 1-Click Auto-Validator (4 Mandatory Steps):
 --      [3.1] Auto-Loop Closure (appends Recover 0.35s Smooth v=false if end pose ~= 0)
@@ -21,7 +21,7 @@ local ChangeHistoryService = game:GetService("ChangeHistoryService")
 local toolbar = plugin:CreateToolbar("Craftsman Skill v3 (R6)")
 local toggleBtn = toolbar:CreateButton(
 	"Craftsman_Skill_v3_R6",
-	"เปิด/ปิด Craftsman Skill Studio v3.0 (R6 Edition — 1-Click Auto-Validator Zero-Slop)",
+	"เปิด/ปิด Craftsman Skill Studio v3.0 (R6 Edition — 1-Click Auto-Validator)",
 	"rbxassetid://6034509993"
 )
 
@@ -358,7 +358,7 @@ do
 		return cloned
 	end
 
-	-- Strict Positional Array & Object Frame Normalizer (Mitigates Risk #3: Positional Array Fragility)
+	-- Strict Positional Array & Object Frame Normalizer
 	local function normalizeFrame(rawFrame, idx)
 		if type(rawFrame) ~= "table" then
 			return nil, string.format("Frame #%d ไม่ใช่ table (Positional Array/Object error)", idx)
@@ -2300,7 +2300,7 @@ do
 		local bundle = SkillState.bundle
 		if not bundle or #(bundle.animation.frames or {}) == 0 then return false, "ยังไม่ได้โหลดสกิล!" end
 
-		-- Re-run Auto-Validator right before Export to guarantee 0-Slop output
+		-- Re-run Auto-Validator right before Export to guarantee clean, validated output
 		local rawEncoded = HttpService:JSONEncode(bundle)
 		local patched, reportOrErr = SkillEngine.autoValidateAndPatch(bundle, #rawEncoded)
 		if not patched then return false, tostring(reportOrErr) end
@@ -2612,7 +2612,7 @@ do
 	local exportJsonBtn = regT(mkBtn("📋 ก๊อป JSON", jRow1, Color3.fromRGB(50, 145, 110), UDim2.new(0.30, -2, 1, 0)), "📋 ก๊อป JSON", "📋 Get JSON")
 	local clrJsonBtn = regT(mkBtn("ล้าง", jRow1, Color3.fromRGB(95, 55, 60), UDim2.new(0.16, -2, 1, 0)), "ล้าง", "Clr")
 
-	local importAndExportBtn = regT(mkBtn("⚡ 1-Click Zero-Slop (นำเข้า -> ซ่อม -> ลง ExportedSkills_R6 ทันที!)", pageJson, Color3.fromRGB(35, 175, 110), UDim2.new(1, 0, 0, 36)), "⚡ 1-Click Zero-Slop (นำเข้า -> ซ่อม -> ลง ExportedSkills_R6 ทันที!)", "⚡ 1-Click Zero-Slop (Import -> Auto-Patch -> Export_R6!)")
+	local importAndExportBtn = regT(mkBtn("⚡ 1-Click Auto-Export (นำเข้า -> ซ่อม -> ลง ExportedSkills_R6 ทันที!)", pageJson, Color3.fromRGB(35, 175, 110), UDim2.new(1, 0, 0, 36)), "⚡ 1-Click Auto-Export (นำเข้า -> ซ่อม -> ลง ExportedSkills_R6 ทันที!)", "⚡ 1-Click Auto-Export (Import -> Auto-Patch -> Export_R6!)")
 	local aiPromptBtn = regT(mkBtn("🤖 สร้าง AI Mega-Prompt v3 (R6 + Recover + Stacking Meta)", pageJson, Color3.fromRGB(140, 80, 205), UDim2.new(1, 0, 0, 30)), "🤖 สร้าง AI Mega-Prompt v3 (R6 + Recover + Stacking Meta)", "🤖 Generate v3 R6 AI Mega-Prompt")
 	local exportGameBtn = regT(mkBtn("📤 Export สกิลปัจจุบันลง Workspace.ExportedSkills_R6", pageJson, Color3.fromRGB(55, 130, 185), UDim2.new(1, 0, 0, 32)), "📤 Export สกิลปัจจุบันลง Workspace.ExportedSkills_R6", "📤 Export Active Skill to ExportedSkills_R6")
 

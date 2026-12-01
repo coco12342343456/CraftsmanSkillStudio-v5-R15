@@ -1,6 +1,6 @@
 --!strict
 -- CraftsmanVFXRenderer v5 (Production 50-Player Edition)
--- Zero-slop architecture: Part Pooling + Global Budget + Distance LOD + Single Heartbeat Scheduler
+-- Clean production architecture: Part Pooling + Global Budget + Distance LOD + Single Heartbeat Scheduler
 -- + Client SFX_JSON + All Craftsman v4 Brushes + GroundDrag (Raycast Rolling Trench)
 
 local HttpService = game:GetService("HttpService")
@@ -233,7 +233,7 @@ end
 local lastImpactFrameAt = 0
 local lastMangaTextAt = 0
 
--- ================= 5. Modular Brush Registry (Zero if/elseif Slop) =================
+-- ================= 5. Modular Brush Registry (Clean Modular Dispatch) =================
 type BrushCtx = {
 	part: BasePart,
 	layer: {[string]: any},

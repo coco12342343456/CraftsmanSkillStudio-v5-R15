@@ -1,5 +1,5 @@
 -- Craftsman Skill Studio v4.0 — R15 Edition (17-Part Hierarchy + ModuleScript/Chunking + X-Sheet Director)
--- Built from scratch per Engineering Work Order:
+-- Built from scratch Production Features:
 --   1. Dedicated R15 (17 Parts / 16 Motor6D Parent-Child Hierarchy) -> Workspace.ExportedSkills_R15
 --   2. 1-Click Auto-Validator (4 Mandatory Steps):
 --      [3.1] Auto-Loop Closure (appends Recover 0.35s Smooth v=false if end pose ~= 0)
@@ -313,7 +313,7 @@ local R15_PRESETS = {
 	},
 }
 
--- Sample X-Sheet from Work Order Section 6.2
+-- Sample X-Sheet (Boss Showdown Sample)
 local SAMPLE_XSHEET_JSON = [=[{"format":"craftsman_xsheet","v":3,"fps":60,"name":"BossShowdown_XSheet","timeline":[[0.0,[101,0,0,-2],[205,0,0,10],[1,45,0],[0],[1,1.0,0.8]],[0.22,[102,0,2,-10],[206,0,0,10],[3,70,2],[42,1.5,0],[4,1.2,1.0]],[0.42,[103,0,0,-9],[207,0,0,11],[4,32,4],[99,2.0,-150],[9,0.5,1.0]],[0.68,[0],[208,0,6,22],[1,60,1],[50,1.8,120],[2,0.9,1.0]]]}]=]
 
 -- ================= 3. Engine (R15 17-Part + Auto-Validator + ModuleScript/Chunk + X-Sheet) =================
@@ -372,7 +372,7 @@ do
 		return f
 	end
 
-	-- 0-Memory-Leak Cleanup / Abort Hook (Risk #4: restores Camera & destroys temp parts in < 0.1s)
+	-- 0-Memory-Leak Cleanup / Abort Hook
 	Engine.cleanupAll = function()
 		local f = Workspace:FindFirstChild("_CraftsmanSkill_v4_Temp")
 		if f then f:Destroy() end
@@ -389,7 +389,7 @@ do
 		end
 	end
 
-	-- Load SharedLookupDictionary from ReplicatedStorage (with safe Fallback Default IDs — Risk #5)
+	-- Load SharedLookupDictionary from ReplicatedStorage (with safe Fallback Default IDs)
 	Engine.getLookupDictionary = function()
 		local mod = ReplicatedStorage:FindFirstChild("SharedLookupDictionary")
 		if mod and mod:IsA("ModuleScript") then
@@ -398,7 +398,7 @@ do
 				return dict
 			end
 		end
-		-- Built-in fallback matching Work Order Section 7.1
+		-- Built-in fallback matching default X-Sheet lookup table
 		return {
 			Poses = {
 				[0] = "Recover_Identity", [101] = "Dash_Windup_Crouch", [102] = "Air_Warp_Suspend",
@@ -438,7 +438,7 @@ do
 		return keys[math.random(1, #keys)]
 	end
 
-	-- Strict Positional Array & Object Frame Normalizer for R15 (Risk #3)
+	-- Strict Positional Array & Object Frame Normalizer for R15
 	local function normalizeR15Frame(rawFrame, idx)
 		if type(rawFrame) ~= "table" then
 			return nil, string.format("Frame #%d ไม่ใช่ table", idx)
@@ -2336,7 +2336,7 @@ do
 			if vfx[1] == -1 then vfx[1] = pickRandomKey(dict.VFX, true) end
 			if sfx[1] == -1 then sfx[1] = pickRandomKey(dict.SFX, false) end
 
-			-- Fallback Default ID + Yellow Warning (Risk #5)
+			-- Fallback Default ID + Yellow Warning
 			if a1[1] and not dict.Poses[a1[1]] then
 				warn(string.format("[X-Sheet] Row #%d PoseID %s ไม่พบใน SharedLookupDictionary -> ใช้ Fallback 0", idx, tostring(a1[1])))
 				a1[1] = 0
@@ -2574,7 +2574,7 @@ do
 	local CRAFTSMAN_RENDERER_SOURCE = [===[
 --!strict
 -- CraftsmanVFXRenderer v5 (Production 50-Player Edition)
--- Zero-slop architecture: Part Pooling + Global Budget + Distance LOD + Single Heartbeat Scheduler
+-- Clean production architecture: Part Pooling + Global Budget + Distance LOD + Single Heartbeat Scheduler
 -- + Client SFX_JSON + All Craftsman v4 Brushes + GroundDrag (Raycast Rolling Trench)
 
 local HttpService = game:GetService("HttpService")
@@ -2807,7 +2807,7 @@ end
 local lastImpactFrameAt = 0
 local lastMangaTextAt = 0
 
--- ================= 5. Modular Brush Registry (Zero if/elseif Slop) =================
+-- ================= 5. Modular Brush Registry (Clean Modular Dispatch) =================
 type BrushCtx = {
 	part: BasePart,
 	layer: {[string]: any},
@@ -4075,7 +4075,7 @@ Theme: [DESCRIBE YOUR R15 SKILL HERE]]=]
 	local xsrl = Instance.new("UIListLayout", xsRow); xsrl.FillDirection = Enum.FillDirection.Horizontal; xsrl.Padding = UDim.new(0, 4)
 	local xsPlayBtn = regT(mkBtn("▶ รันฉาก X-Sheet", xsRow, Color3.fromRGB(215, 115, 40), UDim2.new(0.54, -2, 1, 0)), "▶ รันฉาก X-Sheet", "▶ Play X-Sheet")
 	local xsExportBtn = regT(mkBtn("📤 Export X-Sheet", xsRow, Color3.fromRGB(45, 160, 110), UDim2.new(0.46, -2, 1, 0)), "📤 Export X-Sheet", "📤 Export X-Sheet")
-	local xsSampleBtn = regT(mkBtn("📋 โหลดตัวอย่าง Boss Showdown (Section 6.2)", pageXSheet, Color3.fromRGB(70, 78, 105), UDim2.new(1, 0, 0, 26)), "📋 โหลดตัวอย่าง Boss Showdown (Section 6.2)", "📋 Load Boss Showdown Sample")
+	local xsSampleBtn = regT(mkBtn("📋 โหลดตัวอย่าง Boss Showdown ", pageXSheet, Color3.fromRGB(70, 78, 105), UDim2.new(1, 0, 0, 26)), "📋 โหลดตัวอย่าง Boss Showdown ", "📋 Load Boss Showdown Sample")
 
 	xsPlayBtn.MouseButton1Click:Connect(function()
 		local ok, _, badge = Engine.decodeXSheet(xsBox.Text, "XSheetBox")
