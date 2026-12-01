@@ -2587,7 +2587,7 @@ local Renderer = {}
 
 -- ================= 1. 50-Player Budget & LOD Config =================
 local IS_MOBILE = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
-local MAX_ACTIVE_PARTS = IS_MOBILE and 110 or 320
+local MAX_ACTIVE_PARTS = IS_MOBILE and 80 or 160
 local LOD_NEAR = 65
 local LOD_MID = 150
 local HIDE_CF = CFrame.new(0, -5000, 0)
@@ -2628,6 +2628,8 @@ end
 
 local poolBlock: {Part} = {}
 local poolWedge: {WedgePart} = {}
+local inPool: {[BasePart]: boolean} = {}
+local partGen: {[BasePart]: number} = {}
 local activePartCount = 0
 
 local function acquirePart(kind: "Part" | "WedgePart", shape: Enum.PartType?, mat: Enum.Material, col: Color3, size: Vector3, cf: CFrame, transparency: number?): BasePart?
@@ -2676,12 +2678,16 @@ local function acquirePart(kind: "Part" | "WedgePart", shape: Enum.PartType?, ma
 	p.Size = size
 	p.CFrame = cf
 	p.Transparency = transparency or 0
+	inPool[p] = nil
+	partGen[p] = (partGen[p] or 0) + 1
 	activePartCount += 1
 	return p
 end
 
-local function releasePart(p: BasePart?)
-	if not p or not p.Parent then return end
+local function releasePart(p: BasePart?, expectedGen: number?)
+	if not p or not p.Parent or inPool[p] then return end
+	if expectedGen and partGen[p] ~= expectedGen then return end
+	inPool[p] = true
 	activePartCount = math.max(0, activePartCount - 1)
 	p.CFrame = HIDE_CF
 	p.Transparency = 1
@@ -2690,9 +2696,9 @@ local function releasePart(p: BasePart?)
 		ch:Destroy()
 	end
 	if p:IsA("WedgePart") then
-		if #poolWedge < 160 then table.insert(poolWedge, p) else p:Destroy() end
+		if #poolWedge < 160 then table.insert(poolWedge, p) else inPool[p] = nil; partGen[p] = nil; p:Destroy() end
 	elseif p:IsA("Part") then
-		if #poolBlock < 200 then table.insert(poolBlock, p) else p:Destroy() end
+		if #poolBlock < 200 then table.insert(poolBlock, p) else inPool[p] = nil; partGen[p] = nil; p:Destroy() end
 	else
 		p:Destroy()
 	end
@@ -2716,10 +2722,11 @@ local function applyCustomMesh(p: BasePart?, layer: {[string]: any})
 end
 
 local function tweenAndRelease(p: BasePart?, info: TweenInfo, props: {[string]: any}, delayBeforeRelease: number?)
-	if not p then return end
+	if not p or inPool[p] then return end
+	local gen = partGen[p]
 	TweenService:Create(p, info, props):Play()
 	task.delay((delayBeforeRelease or info.Time) + 0.04, function()
-		releasePart(p)
+		releasePart(p, gen)
 	end)
 end
 
@@ -2824,6 +2831,7 @@ BRUSHES.Light = function(ctx)
 	if ctx.lod < 2 then return end
 	local l = ctx.layer
 	local pl = Instance.new("PointLight")
+	pl.Shadows = false
 	pl.Color = toCol(l.c1)
 	pl.Brightness = math.clamp(tonumber(l.br) or 5, 0.5, 12)
 	pl.Range = math.clamp((tonumber(l.rng) or 16) * ctx.scale, 2, 42)
@@ -3043,7 +3051,7 @@ BRUSHES.Crater3D = function(ctx)
 
 	local flash = acquirePart("Part", Enum.PartType.Ball, Enum.Material.Neon, Color3.new(1, 1, 1), Vector3.new(1.5, 1.5, 1.5), CFrame.new(basePos + Vector3.new(0, 1.2, 0)), 0)
 	if flash and ctx.lod == 2 then
-		local pl = Instance.new("PointLight", flash); pl.Color = toCol(l.c1); pl.Brightness = 8; pl.Range = rad * 3
+		local pl = Instance.new("PointLight", flash); pl.Shadows = false; pl.Color = toCol(l.c1); pl.Brightness = 8; pl.Range = rad * 2.5
 	end
 	tweenAndRelease(flash, TweenInfo.new(0.16, Enum.EasingStyle.Exponential, Enum.EasingDirection.Out), {Size = Vector3.new(rad * 1.4, rad * 1.4, rad * 1.4), Transparency = 1})
 
@@ -3563,6 +3571,7 @@ function Renderer.PlaySkill(character: Model, skillId: string, isLocalCaster: bo
 end
 
 return Renderer
+
 ]===]
 
 	local AI_README_SOURCE = [===[
