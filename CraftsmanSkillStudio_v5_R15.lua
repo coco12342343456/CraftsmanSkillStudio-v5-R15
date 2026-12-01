@@ -2768,6 +2768,129 @@ local function scheduleJob(duration: number, stepFn: (number, number) -> (), cle
 	end
 end
 
+-- ================= 3.5 Live-Server R15 KeyframeSequence Player =================
+-- Plays SkillAnimation_R15 directly via joint.Transform (supports BOTH new AnimationConstraint
+-- and classic Motor6D rigs) — works 100% on Live Roblox Servers without publishing Animation IDs!
+type ParsedFrame = {
+	time: number,
+	poses: {[string]: CFrame},
+}
+type ParsedAnim = {
+	duration: number,
+	upperOnly: boolean,
+	frames: {ParsedFrame},
+}
+
+local UPPER_BODY_PARTS: {[string]: boolean} = {
+	UpperTorso = true, Head = true,
+	LeftUpperArm = true, LeftLowerArm = true, LeftHand = true,
+	RightUpperArm = true, RightLowerArm = true, RightHand = true,
+}
+
+local animCache: {[string]: ParsedAnim} = {}
+
+local function getParsedAnim(folder: Instance): ParsedAnim?
+	local cached = animCache[folder.Name]
+	if cached then return cached end
+	local ks = folder:FindFirstChild("SkillAnimation_R15")
+	if not ks or not ks:IsA("KeyframeSequence") then return nil end
+	local frames: {ParsedFrame} = {}
+	local maxT = 0
+	for _, kf in ipairs(ks:GetKeyframes()) do
+		if kf.Time > maxT then maxT = kf.Time end
+		local poses: {[string]: CFrame} = {}
+		for _, d in ipairs(kf:GetDescendants()) do
+			if d:IsA("Pose") and d.Weight > 0 then
+				poses[d.Name] = d.CFrame
+			end
+		end
+		table.insert(frames, {time = kf.Time, poses = poses})
+	end
+	if #frames < 2 or maxT <= 0 then return nil end
+	table.sort(frames, function(a, b) return a.time < b.time end)
+	local parsed: ParsedAnim = {
+		duration = maxT,
+		upperOnly = (folder:GetAttribute("BoneMask") == "UpperBody"),
+		frames = frames,
+	}
+	animCache[folder.Name] = parsed
+	return parsed
+end
+
+type ActiveAnim = {
+	character: Model,
+	joints: {[string]: any},
+	anim: ParsedAnim,
+	startTime: number,
+}
+local activeAnims: {[Model]: ActiveAnim} = {}
+local steppedConn: RBXScriptConnection? = nil
+
+local function playLiveKeyframeAnim(character: Model, folder: Instance)
+	local anim = getParsedAnim(folder)
+	if not anim then return end
+	local joints: {[string]: any} = {}
+	for _, d in ipairs(character:GetDescendants()) do
+		if d:IsA("Motor6D") and d.Part1 then
+			local pName = d.Part1.Name
+			if not anim.upperOnly or UPPER_BODY_PARTS[pName] then
+				joints[pName] = d
+			end
+		elseif d:IsA("AnimationConstraint") and d.Attachment1 and d.Attachment1.Parent then
+			local pName = d.Attachment1.Parent.Name
+			if not anim.upperOnly or UPPER_BODY_PARTS[pName] then
+				joints[pName] = d
+			end
+		end
+	end
+	if next(joints) == nil then return end
+
+	activeAnims[character] = {
+		character = character,
+		joints = joints,
+		anim = anim,
+		startTime = os.clock(),
+	}
+
+	if not steppedConn then
+		steppedConn = RunService.Stepped:Connect(function()
+			local now = os.clock()
+			local anyActive = false
+			for char, entry in pairs(activeAnims) do
+				local elapsed = now - entry.startTime
+				if not char.Parent or elapsed >= entry.anim.duration then
+					activeAnims[char] = nil
+				else
+					anyActive = true
+					local frames = entry.anim.frames
+					local fA = frames[1]
+					local fB = frames[#frames]
+					for i = 1, #frames - 1 do
+						if elapsed >= frames[i].time and elapsed <= frames[i + 1].time then
+							fA = frames[i]
+							fB = frames[i + 1]
+							break
+						end
+					end
+					local span = math.max(0.001, fB.time - fA.time)
+					local alpha = math.clamp((elapsed - fA.time) / span, 0, 1)
+					for pName, joint in pairs(entry.joints) do
+						if joint.Parent then
+							local cfA = fA.poses[pName] or CFrame.identity
+							local cfB = fB.poses[pName] or CFrame.identity
+							joint.Transform = cfA:Lerp(cfB, alpha)
+						end
+					end
+				end
+			end
+			if not anyActive and steppedConn then
+				steppedConn:Disconnect()
+				steppedConn = nil
+			end
+		end)
+	end
+end
+
 -- ================= 4. Helpers & Distance LOD =================
 local function toCol(c: any): Color3
 	if typeof(c) == "Color3" then return c end
@@ -3484,6 +3607,7 @@ function Renderer.PlaySkill(character: Model, skillId: string, isLocalCaster: bo
 
 	-- Play SFX_JSON 100% locally on Client (0 network replication!)
 	playFolderSFXClient(folder, character)
+	playLiveKeyframeAnim(character, folder)
 
 	-- X-Sheet folder
 	if folder:GetAttribute("Format") == "craftsman_xsheet" or (not folder:FindFirstChild("SkillAnimation_R15") and folder:FindFirstChild("XSheetJSON")) then

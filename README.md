@@ -18,13 +18,11 @@ A lightweight, **< 0.2 KB/cast** R15 Skill & 3D Anime VFX ecosystem for Roblox S
 
 ---
 
-## ⚠️ Important Notice for Live Games (Publish)
+## ✅ Live Server Ready (v5.2 — Zero Animation ID Uploads Required!)
 
-`KeyframeSequenceProvider:RegisterKeyframeSequence()` works **ONLY inside Roblox Studio Playtest**.
-Before publishing a live game to Roblox:
-1. Right-click each `SkillAnimation_R15` (`KeyframeSequence`) inside `Workspace.ExportedSkills_R15`.
-2. Select **Save to Roblox** to publish it as an Animation Asset owned by your account/group.
-3. Replace the Studio temporary ID with your published `rbxassetid://<AnimationId>`.
+`CraftsmanVFXRenderer v5.2` includes a built-in **Live KeyframeSequence Player** that drives `joint.Transform` on `RunService.Stepped` for **both** modern `AnimationConstraint` R15 avatars and classic `Motor6D` R15 rigs/NPCs.
+- Works **100% on Live Roblox Servers** immediately after publishing — no need to manually save 26+ Animation Asset IDs!
+- Respects `BoneMask = "UpperBody"` (free movement while casting) and `FullBody`.
 
 ---
 
